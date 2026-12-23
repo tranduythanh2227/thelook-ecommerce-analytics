@@ -1,0 +1,42 @@
+# Raw datasets (Read-only, do not commit large CSV/ZIP files)
+data/raw/*
+data/raw/*.csv
+data/raw/*.zip
+
+# Processed datasets & PBIP local cache/settings
+data/processed/*
+data/processed/*.csv
+powerbi/**/.pbi/
+
+# Internal AI workflows, handoff & pre-fix audit notes (keep local only)
+.agents/
+docs/handoff_context.md
+docs/project_audit_for_review.md
+
+# Temporary & backup files
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*.log
+~$*
+
+# Excel & Power BI temporary / lock files
+*.xlk
+*.pbix.tmp
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE settings
+.vscode/
+.idea/
+
+# Python / Virtual Environments (if used later for ad-hoc checks)
+__pycache__/
+*.pyc
+.venv/
+venv/
