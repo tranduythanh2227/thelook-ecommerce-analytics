@@ -1,0 +1,73 @@
+table v_dim_users
+	lineageTag: 21313b2f-dd7f-4a70-b909-6d350a924c4f
+
+	column user_id
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: e2f42b7c-c9db-4246-b8bf-55708e6d749e
+		summarizeBy: none
+		sourceColumn: user_id
+
+	column gender
+		dataType: string
+		lineageTag: 93a7acab-5e14-4b3f-a386-d573f6dae04e
+		summarizeBy: none
+		sourceColumn: gender
+
+	column age
+		dataType: int64
+		formatString: 0
+		lineageTag: 3191b058-1a3b-4cf7-968e-89647f131b31
+		summarizeBy: none
+		sourceColumn: age
+
+	column age_group
+		dataType: string
+		lineageTag: 3bdbc6d3-4d59-44c0-bb4f-c7a295f3dae8
+		summarizeBy: none
+		sourceColumn: age_group
+
+	column country
+		dataType: string
+		lineageTag: ae048309-d5d0-43d9-831f-d87d4f3860ca
+		summarizeBy: none
+		sourceColumn: country
+
+	column state
+		dataType: string
+		lineageTag: 83334375-9c2c-41a0-b840-508ef1eb018a
+		summarizeBy: none
+		sourceColumn: state
+
+	column city
+		dataType: string
+		lineageTag: a8fffafd-df8d-4375-8436-97b95263da0d
+		summarizeBy: none
+		sourceColumn: city
+
+	column traffic_source
+		dataType: string
+		lineageTag: 62dafa4f-a25b-4dec-a1a8-d6dbf449eda1
+		summarizeBy: none
+		sourceColumn: traffic_source
+
+	column signup_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 2f72dff0-5406-4b40-b811-8aef0ee74c5c
+		summarizeBy: none
+		sourceColumn: signup_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition v_dim_users = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolderPath & "\v_dim_users.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"user_id", Int64.Type}, {"gender", type text}, {"age", Int64.Type}, {"age_group", type text}, {"country", type text}, {"state", type text}, {"city", type text}, {"traffic_source", type text}, {"signup_date", type date}}, "en-US")
+				in
+				    #"Changed Type"
+

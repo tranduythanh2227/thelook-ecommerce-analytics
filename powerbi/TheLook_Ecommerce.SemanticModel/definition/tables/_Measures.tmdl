@@ -1,0 +1,224 @@
+table _Measures
+	lineageTag: 8fce9f0a-b376-4240-95b6-d27485d02554
+
+	measure 'Net Orders' = CALCULATE(DISTINCTCOUNT(v_fact_orders[order_id]), v_fact_orders[is_valid_net_order] = 1)
+		formatString: #,0
+		displayFolder: 1. Core KPIs
+		lineageTag: 5dedc723-a69b-48e4-8795-3473fe01f67f
+
+	measure 'Gross Revenue' = SUM(v_fact_orders[gross_revenue])
+		formatString: $#,0.00
+		displayFolder: 1. Core KPIs
+		lineageTag: 3dc618a9-84cd-463a-ae9a-e90e1617740b
+
+	measure 'Net Revenue' = SUM(v_fact_orders[net_revenue])
+		formatString: $#,0.00
+		displayFolder: 1. Core KPIs
+		lineageTag: 34d51004-3d0b-4e69-880a-63d090e36d95
+
+	measure COGS = SUM(v_fact_orders[cogs])
+		formatString: $#,0.00
+		displayFolder: 1. Core KPIs
+		lineageTag: efc8688b-988d-4c40-b4c7-99ae13785c1e
+
+	measure 'Gross Profit' = [Net Revenue] - [COGS]
+		formatString: $#,0.00
+		displayFolder: 1. Core KPIs
+		lineageTag: e61aba49-7cc1-4393-84c0-491546c9e89e
+
+	measure 'Gross Margin %' = DIVIDE([Gross Profit], [Net Revenue], 0)
+		formatString: 0.00%
+		displayFolder: 1. Core KPIs
+		lineageTag: 99556844-0eef-4f06-8e55-4d6fb28a41aa
+
+	measure AOV = DIVIDE([Net Revenue], [Net Orders], 0)
+		formatString: $#,0.00
+		displayFolder: 1. Core KPIs
+		lineageTag: 693929dc-2d07-4610-9102-e60d6a6cf610
+
+	measure 'Returned Items' = SUM(v_fact_orders[returned_item_count])
+		formatString: #,0
+		displayFolder: 1. Core KPIs
+		lineageTag: b26e16fd-01f1-4c76-8e8e-7a096cc1dbda
+
+	measure 'Shipped or Completed Items' = SUM(v_fact_orders[shipped_or_completed_item_count])
+		formatString: #,0
+		displayFolder: 1. Core KPIs
+		lineageTag: 14b1f72b-54fa-4b59-80f8-8795eaf32288
+
+	measure 'Return Rate %' = DIVIDE([Returned Items], [Shipped or Completed Items], 0)
+		formatString: 0.00%
+		displayFolder: 1. Core KPIs
+		lineageTag: e403a188-65e2-4043-a442-043d75322adf
+
+	measure 'Lost Revenue from Returns' = [Gross Revenue] - [Net Revenue]
+		formatString: $#,0.00
+		displayFolder: 1. Core KPIs
+		lineageTag: 5fc327c6-9dc7-49f9-8d44-6b32399c0fe1
+
+	measure 'Item Net Revenue' = CALCULATE(SUM(v_fact_order_items[sale_price]), v_fact_order_items[is_valid_net_item] = 1)
+		formatString: $#,0.00
+		displayFolder: 2. Item KPIs
+		lineageTag: d440de58-2623-4874-9ee6-bb234806a25a
+
+	measure 'Item COGS' = CALCULATE(SUM(v_fact_order_items[cost]), v_fact_order_items[is_valid_net_item] = 1)
+		formatString: $#,0.00
+		displayFolder: 2. Item KPIs
+		lineageTag: d4d6e4fd-eed8-4c13-8a8c-acc0f4048147
+
+	measure 'Item Gross Profit' = [Item Net Revenue] - [Item COGS]
+		formatString: $#,0.00
+		displayFolder: 2. Item KPIs
+		lineageTag: 971b8e09-e480-4a0c-bb85-2f5de2259fed
+
+	measure 'Item Gross Margin %' = DIVIDE([Item Gross Profit], [Item Net Revenue], 0)
+		formatString: 0.00%
+		displayFolder: 2. Item KPIs
+		lineageTag: 3fc1c330-b220-4412-a8e5-68b23ab095fe
+
+	measure 'Item Return Rate %' = DIVIDE(CALCULATE(COUNTROWS(v_fact_order_items), v_fact_order_items[is_returned_item] = 1), CALCULATE(COUNTROWS(v_fact_order_items), v_fact_order_items[is_shipped_or_completed_item] = 1), 0)
+		formatString: 0.00%
+		displayFolder: 2. Item KPIs
+		lineageTag: 351ce93e-482d-4048-853f-5a7bf24b10b7
+
+	measure 'Net Revenue PY' = CALCULATE([Net Revenue], SAMEPERIODLASTYEAR(v_dim_date[date_key]))
+		formatString: $#,0.00
+		displayFolder: 3. Revenue Bridge
+		lineageTag: 1ce826c1-08c2-4f4b-b089-a14d6d7fe0e7
+
+	measure 'Net Orders PY' = CALCULATE([Net Orders], SAMEPERIODLASTYEAR(v_dim_date[date_key]))
+		formatString: #,0
+		displayFolder: 3. Revenue Bridge
+		lineageTag: b2f07a42-e458-48ab-910c-fca94ca1346f
+
+	measure 'AOV PY' = DIVIDE([Net Revenue PY], [Net Orders PY], 0)
+		formatString: $#,0.00
+		displayFolder: 3. Revenue Bridge
+		lineageTag: 3dbdb7d0-07cf-4f89-871c-1a91f2e94814
+
+	measure 'YoY Net Revenue Change' = [Net Revenue] - [Net Revenue PY]
+		formatString: $#,0.00
+		displayFolder: 3. Revenue Bridge
+		lineageTag: 7b62e98e-7cee-4517-b6ad-7e1e5a0446e1
+
+	measure 'YoY Order Volume Effect' = ([Net Orders] - [Net Orders PY]) * [AOV PY]
+		formatString: $#,0.00
+		displayFolder: 3. Revenue Bridge
+		lineageTag: e37d92f4-17b2-45e2-a7b4-95315b16b6f0
+
+	measure 'YoY AOV Effect' = [Net Orders] * ([AOV] - [AOV PY])
+		formatString: $#,0.00
+		displayFolder: 3. Revenue Bridge
+		lineageTag: 9509cb14-1518-452e-9872-9ce31cfc168f
+
+	measure 'Bridge Step Value' =
+			VAR _TargetYear = IF(HASONEVALUE(v_dim_date[year_num]), SELECTEDVALUE(v_dim_date[year_num]), 2021)
+			VAR _PrevYear = _TargetYear - 1
+			VAR _CurrMinMonth = CALCULATE(MIN(v_dim_date[month_num]), REMOVEFILTERS(v_dim_date), v_dim_date[year_num] = _TargetYear, v_dim_date[is_complete_month] = 1)
+			VAR _PrevMinMonth = CALCULATE(MIN(v_dim_date[month_num]), REMOVEFILTERS(v_dim_date), v_dim_date[year_num] = _PrevYear, v_dim_date[is_complete_month] = 1)
+			VAR _CurrMaxMonth = CALCULATE(MAX(v_dim_date[month_num]), REMOVEFILTERS(v_dim_date), v_dim_date[year_num] = _TargetYear, v_dim_date[is_complete_month] = 1)
+			VAR _PrevMaxMonth = CALCULATE(MAX(v_dim_date[month_num]), REMOVEFILTERS(v_dim_date), v_dim_date[year_num] = _PrevYear, v_dim_date[is_complete_month] = 1)
+			VAR _MinMonth = IF(NOT ISBLANK(_CurrMinMonth) && NOT ISBLANK(_PrevMinMonth), MAX(_CurrMinMonth, _PrevMinMonth))
+			VAR _MaxMonth = IF(NOT ISBLANK(_CurrMaxMonth) && NOT ISBLANK(_PrevMaxMonth), MIN(_CurrMaxMonth, _PrevMaxMonth))
+			VAR _CurrRev = CALCULATE([Net Revenue], REMOVEFILTERS(v_dim_date), v_dim_date[year_num] = _TargetYear, v_dim_date[is_complete_month] = 1, v_dim_date[month_num] >= _MinMonth, v_dim_date[month_num] <= _MaxMonth)
+			VAR _PrevRev = CALCULATE([Net Revenue], REMOVEFILTERS(v_dim_date), v_dim_date[year_num] = _PrevYear, v_dim_date[is_complete_month] = 1, v_dim_date[month_num] >= _MinMonth, v_dim_date[month_num] <= _MaxMonth)
+			VAR _CurrOrd = CALCULATE([Net Orders], REMOVEFILTERS(v_dim_date), v_dim_date[year_num] = _TargetYear, v_dim_date[is_complete_month] = 1, v_dim_date[month_num] >= _MinMonth, v_dim_date[month_num] <= _MaxMonth)
+			VAR _PrevOrd = CALCULATE([Net Orders], REMOVEFILTERS(v_dim_date), v_dim_date[year_num] = _PrevYear, v_dim_date[is_complete_month] = 1, v_dim_date[month_num] >= _MinMonth, v_dim_date[month_num] <= _MaxMonth)
+			VAR _CurrAOV = DIVIDE(_CurrRev, _CurrOrd, 0)
+			VAR _PrevAOV = DIVIDE(_PrevRev, _PrevOrd, 0)
+			VAR _VolEff = (_CurrOrd - _PrevOrd) * _PrevAOV
+			VAR _AovEff = _CurrOrd * (_CurrAOV - _PrevAOV)
+			RETURN
+			IF(
+			    ISBLANK(_MinMonth) || ISBLANK(_MaxMonth) || _PrevOrd = 0 || ISBLANK(_PrevOrd),
+			    BLANK(),
+			    SWITCH(
+			        SELECTEDVALUE(BridgeSteps[step_name]),
+			        "Prior Period Revenue", _PrevRev,
+			        "Order Volume Effect", _VolEff,
+			        "AOV Effect", _AovEff
+			    )
+			)
+		formatString: $#,0.00
+		displayFolder: 3. Revenue Bridge
+		lineageTag: 7e30ed47-47dd-436c-ad4f-9acaceed635e
+
+	measure 'Category Revenue Share %' = DIVIDE([Item Net Revenue], CALCULATE([Item Net Revenue], ALLSELECTED(v_dim_products[category])), 0)
+		formatString: 0.00%
+		displayFolder: 4. ABC Analysis
+		lineageTag: 632f6d9f-a1b8-4cca-b3bf-2492eff6e9cd
+
+	measure 'Category Cumulative Share %' =
+			IF(
+			    HASONEVALUE(v_dim_products[category]),
+			    VAR _CurrRev = [Item Net Revenue]
+			    VAR _AllCats = ALLSELECTED(v_dim_products[category])
+			    VAR _CumRev = SUMX(FILTER(_AllCats, [Item Net Revenue] >= _CurrRev), [Item Net Revenue])
+			    VAR _TotalRev = CALCULATE([Item Net Revenue], _AllCats)
+			    RETURN DIVIDE(_CumRev, _TotalRev, 0),
+			    BLANK()
+			)
+		formatString: 0.00%
+		displayFolder: 4. ABC Analysis
+		lineageTag: e2889937-2cdf-4783-a402-94bf2bd01440
+
+	measure 'Category ABC Class' =
+			IF(
+			    HASONEVALUE(v_dim_products[category]),
+			    VAR _Cum = [Category Cumulative Share %]
+			    RETURN SWITCH(TRUE(), ISBLANK(_Cum), BLANK(), _Cum <= 0.80, "A", _Cum <= 0.95, "B", "C"),
+			    BLANK()
+			)
+		displayFolder: 4. ABC Analysis
+		lineageTag: f9523f0d-e4a8-49e9-8cd6-65e338192ff8
+
+	measure 'Bridge Dynamic Title' =
+			VAR _TargetYear = IF(HASONEVALUE(v_dim_date[year_num]), SELECTEDVALUE(v_dim_date[year_num]), 2021)
+			VAR _PrevYear = _TargetYear - 1
+			VAR _CurrMinMonth = CALCULATE(MIN(v_dim_date[month_num]), REMOVEFILTERS(v_dim_date), v_dim_date[year_num] = _TargetYear, v_dim_date[is_complete_month] = 1)
+			VAR _PrevMinMonth = CALCULATE(MIN(v_dim_date[month_num]), REMOVEFILTERS(v_dim_date), v_dim_date[year_num] = _PrevYear, v_dim_date[is_complete_month] = 1)
+			VAR _CurrMaxMonth = CALCULATE(MAX(v_dim_date[month_num]), REMOVEFILTERS(v_dim_date), v_dim_date[year_num] = _TargetYear, v_dim_date[is_complete_month] = 1)
+			VAR _PrevMaxMonth = CALCULATE(MAX(v_dim_date[month_num]), REMOVEFILTERS(v_dim_date), v_dim_date[year_num] = _PrevYear, v_dim_date[is_complete_month] = 1)
+			VAR _MinMonth = IF(NOT ISBLANK(_CurrMinMonth) && NOT ISBLANK(_PrevMinMonth), MAX(_CurrMinMonth, _PrevMinMonth))
+			VAR _MaxMonth = IF(NOT ISBLANK(_CurrMaxMonth) && NOT ISBLANK(_PrevMaxMonth), MIN(_CurrMaxMonth, _PrevMaxMonth))
+			VAR _StartLabel = IF(NOT ISBLANK(_MinMonth), FORMAT(DATE(2000, _MinMonth, 1), "MMM"))
+			VAR _EndLabel = IF(NOT ISBLANK(_MaxMonth), FORMAT(DATE(2000, _MaxMonth, 1), "MMM"))
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(_MinMonth) || ISBLANK(_MaxMonth),
+			        "Select Year 2020–2022 for YoY Bridge",
+			    _MinMonth = 1 && _MaxMonth = 12,
+			        "YoY Revenue Bridge: FY " & _PrevYear & " → FY " & _TargetYear,
+			    _MinMonth = 1,
+			        "YTD Revenue Bridge (" & _StartLabel & "–" & _EndLabel & "): " & _PrevYear & " → " & _TargetYear,
+			    "Comparable Bridge (" & _StartLabel & "–" & _EndLabel & "): " & _PrevYear & " → " & _TargetYear
+			)
+		displayFolder: 3. Revenue Bridge
+		lineageTag: a7c2f518-9d34-4e6b-b812-3f90c6d4e1a5
+
+	measure 'Category ABC Color' = SWITCH([Category ABC Class], "A", "#2563EB", "B", "#F59E0B", "C", "#94A3B8")
+		displayFolder: 5. Visual Formatting
+		lineageTag: b3d81e42-6a19-4c7f-9e31-8b204d6f5c9a
+
+	measure 'GM Risk Font Color' =
+			VAR _GM = [Item Gross Margin %]
+			RETURN SWITCH(TRUE(), ISBLANK(_GM), BLANK(), _GM < 0.50, "#DC2626", _GM >= 0.55, "#16A34A", "#0F172A")
+		displayFolder: 5. Visual Formatting
+		lineageTag: c8e42a91-3f52-4b18-a674-1d9e0f2b8c3d
+
+	column _placeholder
+		dataType: string
+		isHidden
+		lineageTag: 5751811d-b275-41cf-94e6-f8a9c7d5990c
+		summarizeBy: none
+		sourceColumn: _placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [_placeholder = text], {})
+				in
+				    Source
+

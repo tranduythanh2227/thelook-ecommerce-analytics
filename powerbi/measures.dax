@@ -1,0 +1,350 @@
+// =============================================================================
+// FILE:        powerbi/measures.dax
+// PROJECT:     TheLook eCommerce Sales, Profitability & Product Affinity Analytics
+// TABLE:       _Measures (Dedicated Measure Table — 29 DAX Measures)
+// SYNCED 1:1:  powerbi/TheLook_Ecommerce.SemanticModel/definition/tables/_Measures.tmdl
+// RULES:
+//   1. 100% phép chia sử dụng DIVIDE(Numerator, Denominator, 0).
+//   2. Gross Margin % luôn tính SUM/SUM (tuyệt đối không dùng AVERAGEX).
+//   3. Report-level Filter cố định: v_dim_date[is_complete_month] = 1
+//      (40 tháng đầy đủ: 2019-02-01 đến 2022-05-31), trong khi v_dim_date phủ
+//      trọn năm lịch 2019-01-01 -> 2022-12-31 để chuẩn Time Intelligence.
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// 1. CORE KPIs (11 Measures — Order-Level từ v_fact_orders)
+// -----------------------------------------------------------------------------
+
+Net Orders =
+CALCULATE (
+    DISTINCTCOUNT ( v_fact_orders[order_id] ),
+    v_fact_orders[is_valid_net_order] = 1
+)
+
+Gross Revenue =
+SUM ( v_fact_orders[gross_revenue] )
+
+Net Revenue =
+SUM ( v_fact_orders[net_revenue] )
+
+COGS =
+SUM ( v_fact_orders[cogs] )
+
+Gross Profit =
+[Net Revenue] - [COGS]
+
+Gross Margin % =
+DIVIDE ( [Gross Profit], [Net Revenue], 0 )
+
+AOV =
+DIVIDE ( [Net Revenue], [Net Orders], 0 )
+
+Returned Items =
+SUM ( v_fact_orders[returned_item_count] )
+
+Shipped or Completed Items =
+SUM ( v_fact_orders[shipped_or_completed_item_count] )
+
+Return Rate % =
+DIVIDE ( [Returned Items], [Shipped or Completed Items], 0 )
+
+Lost Revenue from Returns =
+[Gross Revenue] - [Net Revenue]
+
+
+// -----------------------------------------------------------------------------
+// 2. ITEM KPIs (5 Measures — Category / SKU Drill từ v_fact_order_items)
+// -----------------------------------------------------------------------------
+
+Item Net Revenue =
+CALCULATE (
+    SUM ( v_fact_order_items[sale_price] ),
+    v_fact_order_items[is_valid_net_item] = 1
+)
+
+Item COGS =
+CALCULATE (
+    SUM ( v_fact_order_items[cost] ),
+    v_fact_order_items[is_valid_net_item] = 1
+)
+
+Item Gross Profit =
+[Item Net Revenue] - [Item COGS]
+
+Item Gross Margin % =
+DIVIDE ( [Item Gross Profit], [Item Net Revenue], 0 )
+
+Item Return Rate % =
+DIVIDE (
+    CALCULATE (
+        COUNTROWS ( v_fact_order_items ),
+        v_fact_order_items[is_returned_item] = 1
+    ),
+    CALCULATE (
+        COUNTROWS ( v_fact_order_items ),
+        v_fact_order_items[is_shipped_or_completed_item] = 1
+    ),
+    0
+)
+
+
+// -----------------------------------------------------------------------------
+// 3. REVENUE BRIDGE (8 Measures — YoY Tooltip KPIs & Comparable Dynamic Waterfall)
+//    Lưu ý: 6 measures PY/YoY dùng làm Tooltip cho KPI Cards / bảng đối chiếu YoY;
+//    Bridge Step Value + Bridge Dynamic Title dùng trực tiếp cho Waterfall Chart.
+// -----------------------------------------------------------------------------
+
+Net Revenue PY =
+CALCULATE (
+    [Net Revenue],
+    SAMEPERIODLASTYEAR ( v_dim_date[date_key] )
+)
+
+Net Orders PY =
+CALCULATE (
+    [Net Orders],
+    SAMEPERIODLASTYEAR ( v_dim_date[date_key] )
+)
+
+AOV PY =
+DIVIDE ( [Net Revenue PY], [Net Orders PY], 0 )
+
+YoY Net Revenue Change =
+[Net Revenue] - [Net Revenue PY]
+
+YoY Order Volume Effect =
+( [Net Orders] - [Net Orders PY] ) * [AOV PY]
+
+YoY AOV Effect =
+[Net Orders] * ( [AOV] - [AOV PY] )
+
+// Tự động tính giao điểm các tháng đầy đủ chung giữa _TargetYear và _PrevYear:
+//   - 2021 (hoặc All): FY 2021 vs FY 2020 (Jan–Dec)
+//   - 2022           : YTD Jan–May 2022 vs Jan–May 2021
+//   - 2020           : Comparable Feb–Dec 2020 vs Feb–Dec 2019 (11 tháng apple-to-apple)
+//   - 2019           : Trả BLANK() do không có kỳ 2018 (tránh dồn sai vào AOV Effect)
+Bridge Step Value =
+VAR _TargetYear =
+    IF ( HASONEVALUE ( v_dim_date[year_num] ), SELECTEDVALUE ( v_dim_date[year_num] ), 2021 )
+VAR _PrevYear = _TargetYear - 1
+VAR _CurrMinMonth =
+    CALCULATE (
+        MIN ( v_dim_date[month_num] ),
+        REMOVEFILTERS ( v_dim_date ),
+        v_dim_date[year_num] = _TargetYear,
+        v_dim_date[is_complete_month] = 1
+    )
+VAR _PrevMinMonth =
+    CALCULATE (
+        MIN ( v_dim_date[month_num] ),
+        REMOVEFILTERS ( v_dim_date ),
+        v_dim_date[year_num] = _PrevYear,
+        v_dim_date[is_complete_month] = 1
+    )
+VAR _CurrMaxMonth =
+    CALCULATE (
+        MAX ( v_dim_date[month_num] ),
+        REMOVEFILTERS ( v_dim_date ),
+        v_dim_date[year_num] = _TargetYear,
+        v_dim_date[is_complete_month] = 1
+    )
+VAR _PrevMaxMonth =
+    CALCULATE (
+        MAX ( v_dim_date[month_num] ),
+        REMOVEFILTERS ( v_dim_date ),
+        v_dim_date[year_num] = _PrevYear,
+        v_dim_date[is_complete_month] = 1
+    )
+VAR _MinMonth =
+    IF (
+        NOT ISBLANK ( _CurrMinMonth ) && NOT ISBLANK ( _PrevMinMonth ),
+        MAX ( _CurrMinMonth, _PrevMinMonth )
+    )
+VAR _MaxMonth =
+    IF (
+        NOT ISBLANK ( _CurrMaxMonth ) && NOT ISBLANK ( _PrevMaxMonth ),
+        MIN ( _CurrMaxMonth, _PrevMaxMonth )
+    )
+VAR _CurrRev =
+    CALCULATE (
+        [Net Revenue],
+        REMOVEFILTERS ( v_dim_date ),
+        v_dim_date[year_num] = _TargetYear,
+        v_dim_date[is_complete_month] = 1,
+        v_dim_date[month_num] >= _MinMonth,
+        v_dim_date[month_num] <= _MaxMonth
+    )
+VAR _PrevRev =
+    CALCULATE (
+        [Net Revenue],
+        REMOVEFILTERS ( v_dim_date ),
+        v_dim_date[year_num] = _PrevYear,
+        v_dim_date[is_complete_month] = 1,
+        v_dim_date[month_num] >= _MinMonth,
+        v_dim_date[month_num] <= _MaxMonth
+    )
+VAR _CurrOrd =
+    CALCULATE (
+        [Net Orders],
+        REMOVEFILTERS ( v_dim_date ),
+        v_dim_date[year_num] = _TargetYear,
+        v_dim_date[is_complete_month] = 1,
+        v_dim_date[month_num] >= _MinMonth,
+        v_dim_date[month_num] <= _MaxMonth
+    )
+VAR _PrevOrd =
+    CALCULATE (
+        [Net Orders],
+        REMOVEFILTERS ( v_dim_date ),
+        v_dim_date[year_num] = _PrevYear,
+        v_dim_date[is_complete_month] = 1,
+        v_dim_date[month_num] >= _MinMonth,
+        v_dim_date[month_num] <= _MaxMonth
+    )
+VAR _CurrAOV = DIVIDE ( _CurrRev, _CurrOrd, 0 )
+VAR _PrevAOV = DIVIDE ( _PrevRev, _PrevOrd, 0 )
+VAR _VolEff = ( _CurrOrd - _PrevOrd ) * _PrevAOV
+VAR _AovEff = _CurrOrd * ( _CurrAOV - _PrevAOV )
+RETURN
+    IF (
+        ISBLANK ( _MinMonth ) || ISBLANK ( _MaxMonth ) || _PrevOrd = 0 || ISBLANK ( _PrevOrd ),
+        BLANK (),
+        SWITCH (
+            SELECTEDVALUE ( BridgeSteps[step_name] ),
+            "Prior Period Revenue", _PrevRev,
+            "Order Volume Effect", _VolEff,
+            "AOV Effect", _AovEff
+        )
+    )
+
+// Tiêu đề động (Conditional Formatting -> fx Title) cho Waterfall Chart
+Bridge Dynamic Title =
+VAR _TargetYear =
+    IF ( HASONEVALUE ( v_dim_date[year_num] ), SELECTEDVALUE ( v_dim_date[year_num] ), 2021 )
+VAR _PrevYear = _TargetYear - 1
+VAR _CurrMinMonth =
+    CALCULATE (
+        MIN ( v_dim_date[month_num] ),
+        REMOVEFILTERS ( v_dim_date ),
+        v_dim_date[year_num] = _TargetYear,
+        v_dim_date[is_complete_month] = 1
+    )
+VAR _PrevMinMonth =
+    CALCULATE (
+        MIN ( v_dim_date[month_num] ),
+        REMOVEFILTERS ( v_dim_date ),
+        v_dim_date[year_num] = _PrevYear,
+        v_dim_date[is_complete_month] = 1
+    )
+VAR _CurrMaxMonth =
+    CALCULATE (
+        MAX ( v_dim_date[month_num] ),
+        REMOVEFILTERS ( v_dim_date ),
+        v_dim_date[year_num] = _TargetYear,
+        v_dim_date[is_complete_month] = 1
+    )
+VAR _PrevMaxMonth =
+    CALCULATE (
+        MAX ( v_dim_date[month_num] ),
+        REMOVEFILTERS ( v_dim_date ),
+        v_dim_date[year_num] = _PrevYear,
+        v_dim_date[is_complete_month] = 1
+    )
+VAR _MinMonth =
+    IF (
+        NOT ISBLANK ( _CurrMinMonth ) && NOT ISBLANK ( _PrevMinMonth ),
+        MAX ( _CurrMinMonth, _PrevMinMonth )
+    )
+VAR _MaxMonth =
+    IF (
+        NOT ISBLANK ( _CurrMaxMonth ) && NOT ISBLANK ( _PrevMaxMonth ),
+        MIN ( _CurrMaxMonth, _PrevMaxMonth )
+    )
+VAR _StartLabel =
+    IF ( NOT ISBLANK ( _MinMonth ), FORMAT ( DATE ( 2000, _MinMonth, 1 ), "MMM" ) )
+VAR _EndLabel =
+    IF ( NOT ISBLANK ( _MaxMonth ), FORMAT ( DATE ( 2000, _MaxMonth, 1 ), "MMM" ) )
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( _MinMonth ) || ISBLANK ( _MaxMonth ),
+            "Select Year 2020–2022 for YoY Bridge",
+        _MinMonth = 1 && _MaxMonth = 12,
+            "YoY Revenue Bridge: FY " & _PrevYear & " → FY " & _TargetYear,
+        _MinMonth = 1,
+            "YTD Revenue Bridge (" & _StartLabel & "–" & _EndLabel & "): " & _PrevYear & " → " & _TargetYear,
+        "Comparable Bridge (" & _StartLabel & "–" & _EndLabel & "): " & _PrevYear & " → " & _TargetYear
+    )
+
+
+// -----------------------------------------------------------------------------
+// 4. ABC ANALYSIS (3 Measures — Dynamic Category Classification with Guard)
+// -----------------------------------------------------------------------------
+
+Category Revenue Share % =
+DIVIDE (
+    [Item Net Revenue],
+    CALCULATE (
+        [Item Net Revenue],
+        ALLSELECTED ( v_dim_products[category] )
+    ),
+    0
+)
+
+Category Cumulative Share % =
+IF (
+    HASONEVALUE ( v_dim_products[category] ),
+    VAR _CurrRev = [Item Net Revenue]
+    VAR _AllCats = ALLSELECTED ( v_dim_products[category] )
+    VAR _CumRev =
+        SUMX (
+            FILTER ( _AllCats, [Item Net Revenue] >= _CurrRev ),
+            [Item Net Revenue]
+        )
+    VAR _TotalRev =
+        CALCULATE ( [Item Net Revenue], _AllCats )
+    RETURN
+        DIVIDE ( _CumRev, _TotalRev, 0 ),
+    BLANK ()
+)
+
+Category ABC Class =
+IF (
+    HASONEVALUE ( v_dim_products[category] ),
+    VAR _Cum = [Category Cumulative Share %]
+    RETURN
+        SWITCH (
+            TRUE (),
+            ISBLANK ( _Cum ), BLANK (),
+            _Cum <= 0.80, "A",
+            _Cum <= 0.95, "B",
+            "C"
+        ),
+    BLANK ()
+)
+
+
+// -----------------------------------------------------------------------------
+// 5. VISUAL FORMATTING HELPERS (2 Measures — Dynamic Scatter & Table Colors)
+// -----------------------------------------------------------------------------
+
+// Dùng cho Scatter Plot -> Markers -> Color -> fx (Field value) vì Scatter Legend không nhận Measure
+Category ABC Color =
+SWITCH (
+    [Category ABC Class],
+    "A", "#2563EB",
+    "B", "#F59E0B",
+    "C", "#94A3B8"
+)
+
+// Dùng cho Table ABC -> GM % -> Font color -> fx (Field value): Đỏ < 50%, Xanh >= 55%
+GM Risk Font Color =
+VAR _GM = [Item Gross Margin %]
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( _GM ), BLANK (),
+        _GM < 0.50, "#DC2626",
+        _GM >= 0.55, "#16A34A",
+        "#0F172A"
+    )

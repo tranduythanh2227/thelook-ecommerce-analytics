@@ -1,0 +1,7 @@
+expression DataFolderPath = "c:\workspace\PROJECT\thelook_ecommerce_analytics\data\processed" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 9f4e2a10-3b7c-4d8e-a123-7c8d9e0f1a2b
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+

@@ -1,0 +1,81 @@
+table v_dim_date
+	lineageTag: 0783d26f-bf3f-4922-a2b6-bff23ce27e36
+	dataCategory: Time
+
+	column date_key
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 13cdbd8d-d270-4e6a-9174-411be988a2d4
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year_num
+		dataType: int64
+		formatString: 0
+		lineageTag: 54a7fdb3-6a23-444b-a871-667729af3994
+		summarizeBy: none
+		sourceColumn: year_num
+
+	column quarter_num
+		dataType: int64
+		formatString: 0
+		lineageTag: 44ca82b8-4d09-467e-9e17-ed7ab2f4eb4f
+		summarizeBy: none
+		sourceColumn: quarter_num
+
+	column year_quarter
+		dataType: string
+		lineageTag: 8eafa475-7172-40aa-8222-941e6d30ad4d
+		summarizeBy: none
+		sourceColumn: year_quarter
+
+	column month_num
+		dataType: int64
+		formatString: 0
+		lineageTag: a073e772-e191-4937-b57f-72d19e16d379
+		summarizeBy: none
+		sourceColumn: month_num
+
+	column year_month
+		dataType: string
+		lineageTag: d29bdf62-fd94-4bdf-87e2-695fa4badf96
+		summarizeBy: none
+		sourceColumn: year_month
+		sortByColumn: month_start_date
+
+	column month_label
+		dataType: string
+		lineageTag: c596260f-8e32-412f-b752-f9b9518ad589
+		summarizeBy: none
+		sourceColumn: month_label
+		sortByColumn: month_start_date
+
+	column month_start_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: fe6d1773-5b51-4919-8f74-2d8bf9268ead
+		summarizeBy: none
+		sourceColumn: month_start_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column is_complete_month
+		dataType: int64
+		formatString: 0
+		lineageTag: dcda940d-ad00-4e85-98fc-d74e68d66dca
+		summarizeBy: none
+		sourceColumn: is_complete_month
+
+	partition v_dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolderPath & "\v_dim_date.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"date_key", type date}, {"year_num", Int64.Type}, {"quarter_num", Int64.Type}, {"year_quarter", type text}, {"month_num", Int64.Type}, {"year_month", type text}, {"month_label", type text}, {"month_start_date", type date}, {"is_complete_month", Int64.Type}}, "en-US")
+				in
+				    #"Changed Type"
+

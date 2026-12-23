@@ -1,0 +1,133 @@
+table v_fact_orders
+	lineageTag: 74b42aee-4e4b-4c37-ad19-cca870ea487e
+
+	column order_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 66add2dd-5b6e-4624-844f-b4b302855e1a
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column user_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 28bd7dd6-5af3-40ba-9e6b-859308a389b0
+		summarizeBy: none
+		sourceColumn: user_id
+
+	column order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 3b91203c-29d7-4aa1-888a-70299bc04dc7
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_status
+		dataType: string
+		lineageTag: 856c5aef-6860-4fd0-9c89-b18ed925d825
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column num_of_item
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 59295a1d-1a92-45c2-87ec-ea8c6a1ac354
+		summarizeBy: sum
+		sourceColumn: num_of_item
+
+	column is_valid_gross_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 620e2c2a-4ff6-4780-85ee-e67bbee99b8f
+		summarizeBy: none
+		sourceColumn: is_valid_gross_order
+
+	column is_valid_net_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 35b1f713-954c-4586-9704-4fde608ca078
+		summarizeBy: none
+		sourceColumn: is_valid_net_order
+
+	column is_returned_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 03336415-b980-4709-b150-68eafb58f5a6
+		summarizeBy: none
+		sourceColumn: is_returned_order
+
+	column is_complete_month
+		dataType: int64
+		formatString: 0
+		lineageTag: 12a3fae7-da55-4fb4-af76-a2e93f8bc8bb
+		summarizeBy: none
+		sourceColumn: is_complete_month
+
+	column actual_item_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: 0ed6861e-33cb-4af7-8e0a-bec5b448cf20
+		summarizeBy: sum
+		sourceColumn: actual_item_count
+
+	column gross_revenue
+		dataType: double
+		formatString: $#,##0.00
+		lineageTag: 5616aea3-caa1-44a8-b667-6094f0cfd310
+		summarizeBy: sum
+		sourceColumn: gross_revenue
+
+	column net_revenue
+		dataType: double
+		formatString: $#,##0.00
+		lineageTag: 60d9ea7a-5c47-4a0c-9cc0-840cac02b02a
+		summarizeBy: sum
+		sourceColumn: net_revenue
+
+	column cogs
+		dataType: double
+		formatString: $#,##0.00
+		lineageTag: 8b440828-97c9-4168-9b94-c7c25ac77e0b
+		summarizeBy: sum
+		sourceColumn: cogs
+
+	column gross_profit
+		dataType: double
+		formatString: $#,##0.00
+		lineageTag: ceb1027e-ffec-4824-8809-5226b571d949
+		summarizeBy: sum
+		sourceColumn: gross_profit
+
+	column returned_item_count
+		dataType: int64
+		formatString: #,##0
+		lineageTag: f483e1eb-4f11-4a54-a722-a7ecd47b56b1
+		summarizeBy: sum
+		sourceColumn: returned_item_count
+
+	column shipped_or_completed_item_count
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 217ca4ab-1382-45d8-8257-67daffc89725
+		summarizeBy: sum
+		sourceColumn: shipped_or_completed_item_count
+
+	column net_item_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4c91e7b2-8a43-4f61-9d25-7b30e1c6a8f4
+		summarizeBy: sum
+		sourceColumn: net_item_count
+
+	partition v_fact_orders = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolderPath & "\v_fact_orders.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"order_id", Int64.Type}, {"user_id", Int64.Type}, {"order_date", type date}, {"order_status", type text}, {"num_of_item", Int64.Type}, {"is_valid_gross_order", Int64.Type}, {"is_valid_net_order", Int64.Type}, {"is_returned_order", Int64.Type}, {"is_complete_month", Int64.Type}, {"actual_item_count", Int64.Type}, {"net_item_count", Int64.Type}, {"gross_revenue", type number}, {"net_revenue", type number}, {"cogs", type number}, {"gross_profit", type number}, {"returned_item_count", Int64.Type}, {"shipped_or_completed_item_count", Int64.Type}}, "en-US")
+				in
+				    #"Changed Type"
+
