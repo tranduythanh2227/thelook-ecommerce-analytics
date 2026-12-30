@@ -78,7 +78,7 @@ Ma trận Scatter 26 ngành hàng (*Net Revenue* vs *Gross Margin %*, kích thư
 ## 5. Repository Structure & Quick Start
 
 ```text
-thelook_ecommerce_analytics/
+thelook-ecommerce-analytics/
 ├── assets/                           # Ảnh chụp thực tế Star Schema & 2 trang Dashboard Power BI Desktop
 │   ├── star_schema.png
 │   ├── dashboard_page1_executive_bridge.png
@@ -94,7 +94,6 @@ thelook_ecommerce_analytics/
 │   ├── 02_planning.ipynb             # Chốt phạm vi 4 bảng cốt lõi & kế hoạch BQ1–BQ4
 │   └── images/                       # Sơ đồ ERD & Star Schema tham chiếu
 ├── powerbi/
-│   ├── TheLook_Ecommerce.pbix        # File Power BI hoàn chỉnh đã nạp sẵn dữ liệu (14.4 MB, mở xem ngay)
 │   ├── TheLook_Ecommerce.pbip        # Power BI Project chuẩn Git (dùng parameter DataFolderPath)
 │   ├── TheLook_Ecommerce.SemanticModel/ # Star Schema (definition/*.tmdl, expressions.tmdl) & 29 DAX Measures
 │   ├── TheLook_Ecommerce.Report/     # 2 trang Dashboard tương tác (PBIR definition/)
@@ -110,6 +109,7 @@ thelook_ecommerce_analytics/
 │       ├── 03_mba_affinity.sql       # BQ4A–4C (SKU/Category MBA & Simpson's Paradox)
 │       └── 04_region_channel_mix.sql # BQ5A–5B (Country & Traffic Source Mix)
 ├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
@@ -120,5 +120,5 @@ thelook_ecommerce_analytics/
 3. **Kiểm định & Tạo Views:** Chạy lần lượt [sql/01_dq_check.sql](sql/01_dq_check.sql) và [sql/02_fact_views.sql](sql/02_fact_views.sql) (xác nhận bước Reconciliation cuối file lệch `$0.00`).
 4. **Phân tích SQL:** Chạy lần lượt 4 file trong [sql/analysis/](sql/analysis/) (`01_trend_bridge.sql` → `04_region_channel_mix.sql`) cho các truy vấn BQ1 → BQ5.
 5. **Mở Power BI Dashboard:**
-   - **Xem ngay:** Mở trực tiếp [powerbi/TheLook_Ecommerce.pbix](powerbi/TheLook_Ecommerce.pbix).
-   - **Tái lập qua `.pbip`:** Export 5 Views + kết quả **BQ4B** (`mba_category_pairs.csv`) vào `data/processed/` (kèm file 3 dòng `bridge_steps.csv`), mở `powerbi/TheLook_Ecommerce.pbip`, đổi tham số `DataFolderPath` và bấm **Refresh** *(hoặc kết nối thẳng PostgreSQL theo [powerbi_build_guide.md](powerbi/powerbi_build_guide.md))*.
+   - **Xem nhanh:** Xem ảnh chụp Star Schema và 2 trang Dashboard thực tế ngay tại thư mục `assets/` *(file nhị phân `.pbix` không được commit lên Git để giữ repo gọn nhẹ)*.
+   - **Tái lập qua `.pbip`:** Export 5 Views + kết quả **BQ4B** (`mba_category_pairs.csv`) vào `data/processed/` (kèm file 3 dòng `bridge_steps.csv`), mở [powerbi/TheLook_Ecommerce.pbip](powerbi/TheLook_Ecommerce.pbip), đổi tham số `DataFolderPath` và bấm **Refresh** *(hoặc kết nối thẳng PostgreSQL theo [powerbi_build_guide.md](powerbi/powerbi_build_guide.md))*.

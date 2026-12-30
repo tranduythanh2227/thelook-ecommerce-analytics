@@ -7,7 +7,7 @@ Tài liệu hướng dẫn mở trực tiếp **Power BI Project (`.pbip`)** ho�
 ## Cách nhanh nhất: Mở trực tiếp `TheLook_Ecommerce.pbip` & Đổi tham số đường dẫn (1 bước)
 
 1. Mở file `powerbi/TheLook_Ecommerce.pbip` bằng **Power BI Desktop**.
-2. Vào **Home → Transform data → Edit parameters** → chỉnh tham số **`DataFolderPath`** (định nghĩa trong `TheLook_Ecommerce.SemanticModel/definition/expressions.tmdl`) trỏ tới thư mục `data\processed` trên máy của bạn (ví dụ `C:\path\to\thelook_ecommerce_analytics\data\processed`).
+2. Vào **Home → Transform data → Edit parameters** → chỉnh tham số **`DataFolderPath`** (định nghĩa trong `TheLook_Ecommerce.SemanticModel/definition/expressions.tmdl`) trỏ tới thư mục `data\processed` trên máy của bạn (ví dụ `<path-to-repo>\data\processed`).
 3. Bấm **OK → Apply changes → Refresh** để nạp đồng bộ cả 7 file CSV sạch (`v_dim_date` 1,461 ngày trọn năm lịch `2019–2022`, `v_fact_orders`, `v_fact_order_items`, `v_dim_products`, `v_dim_users`, `bridge_steps`, `mba_category_pairs`).
 
 ---

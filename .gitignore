@@ -7,9 +7,20 @@ data/raw/*.zip
 data/processed/*
 data/processed/*.csv
 powerbi/**/.pbi/
+**/.pbi/
+*.abf
+*.pbix
+
+# Secrets & environment variables
+.env
+*.env
 
 # Internal AI workflows, handoff & pre-fix audit notes (keep local only)
 .agents/
+.locked.json
+GEMINI.md
+handoff_context.md
+skills-lock.json
 docs/handoff_context.md
 docs/project_audit_for_review.md
 
